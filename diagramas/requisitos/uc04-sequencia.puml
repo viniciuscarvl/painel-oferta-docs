@@ -1,0 +1,31 @@
+@startuml uc04-sequencia
+!include ../estilo.iuml
+title UC04 Manter unidades executantes — Sequência (análise)
+actor Administrador as A
+boundary TelaUnidadesExecutantes as T
+boundary FormularioUnidadeExecutante as F
+control ControleUnidadeExecutante as C
+entity UnidadeExecutante as E
+entity Geres as G
+A -> T : acessa o cadastro
+T -> C : listar(filtro)
+C -> E : consultar
+C --> T : lista
+alt incluir ou alterar
+  A -> F : informa CNES, nome, município, nível e Geres
+  F -> C : cadastrar(dados) / atualizar(id, dados)
+  C -> C : validar campos e formato do CNES (7 dígitos)
+  C -> E : verificar CNES único
+  C -> G : buscar Geres ativa
+  alt dados válidos
+    C -> E : criar / alterar
+    C --> F : registro salvo
+  else violação de regra
+    C --> F : erro de validação
+  end
+else inativar
+  A -> T : inativar(id)
+  T -> C : inativar(id)
+  C -> E : inativar()
+end
+@enduml

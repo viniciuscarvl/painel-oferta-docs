@@ -1,0 +1,37 @@
+skinparam dpi 140
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam roundCorner 6
+skinparam ArrowColor #444444
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #6B2737
+  HeaderBackgroundColor #F6E9EC
+}
+skinparam package {
+  BorderColor #6B2737
+  FontColor #6B2737
+}
+skinparam sequence {
+  ParticipantBorderColor #6B2737
+  ParticipantBackgroundColor #FFFFFF
+  LifeLineBorderColor #888888
+  ActorBorderColor #6B2737
+  ActorBackgroundColor #F6E9EC
+  BoundaryBorderColor #1E5AA8
+  ControlBorderColor #B35C00
+  EntityBorderColor #2E7D32
+}
+skinparam usecase {
+  BorderColor #6B2737
+  BackgroundColor #FFFFFF
+}
+skinparam actor {
+  BorderColor #6B2737
+  BackgroundColor #F6E9EC
+}
+skinparam stereotypeCBackgroundColor<<boundary>> #CFE2FF
+skinparam stereotypeCBackgroundColor<<control>> #FFE0B2
+skinparam stereotypeCBackgroundColor<<entity>> #C8E6C9

@@ -1,0 +1,38 @@
+@startuml s07-movimento-fila
+!include ../estilo.iuml
+title UC07 Registrar movimento da fila — Sequência de projeto
+autonumber
+actor Gestor as G
+participant MovimentosFilaPage as P
+participant "RegistrarMovimentoFilaUseCase\n(front)" as FU
+participant MovimentoFilaHttpRepository as FR
+participant MovimentoFilaController as C
+participant RegistrarMovimentoFilaUseCase as UC
+participant SpringContextoUsuario as CU
+participant MovimentoFilaRepositoryAdapter as MR
+participant MovimentoFila as M
+database PostgreSQL as DB
+G -> P : competência, item, Geres, fila, entradas, saídas
+P -> FU : registrar(dados)
+FU -> FR : registrar(dados)
+FR -> C : PUT /api/movimentos-fila (MovimentoFilaRequest)
+C -> UC : registrar(DadosMovimentoFila)
+UC -> CU : usuarioAtual()
+CU --> UC : Usuario (do JWT)
+alt !usuario.podeRegistrarFilaDa(geresId)
+  UC --> C : OperacaoNaoPermitidaException
+  C --> FR : 403
+else
+  UC -> MR : buscar(competencia, itemId, geresId)
+  MR -> DB : SELECT
+  alt existe
+    UC -> M : atualizar(fila, entradas, saidas)
+  else
+    UC -> M : MovimentoFila.novo(...)
+  end
+  UC -> MR : salvar(movimento)
+  MR -> DB : INSERT ou UPDATE
+  C --> FR : 200 MovimentoFilaResponse
+  FU --> P : lista recarregada
+end
+@enduml

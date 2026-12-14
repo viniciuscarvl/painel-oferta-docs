@@ -1,0 +1,108 @@
+@startuml frontend
+!include ../estilo.iuml
+title Frontend — Classes de projeto (Angular 22)
+left to right direction
+package presentation {
+  class "Páginas (standalone components)" as PAGES {
+    LoginPage
+    PainelPage
+    DetalheItemPage
+    ItensAgendamentoPage
+    GeresPage
+    UnidadesExecutantesPage
+    OfertasPage
+    OfertaDetalhePage
+    MovimentosFilaPage
+    RemanejamentosPage
+    ParametrosPage
+  }
+  class ShellLayout
+  class "Guards" as GUARD {
+    autenticadoGuard
+    perfilGuard(perfis)
+  }
+  class "Componentes e pipes" as COMP {
+    ClassificacaoBadge
+    DiagnosticoBadge
+    IndicadorPipe (null = ∞)
+    CompetenciaPipe
+  }
+}
+package application {
+  class SessaoStore <<signals>> {
+    usuario() / token()
+    autenticado() / possuiPerfil(...)
+  }
+  class CatalogoStore <<signals>> {
+    itens() / geres() / unidades()
+    nomeItem(id) / nomeGeres(id) / nomeUnidade(id)
+  }
+  class "Casos de uso (@Injectable)" as UCS {
+    AutenticarUsuarioUseCase
+    ManterItemAgendamentoUseCase
+    ManterGeresUseCase
+    ManterUnidadeExecutanteUseCase
+    RegistrarOfertaUseCase
+    RegistrarProducaoUseCase
+    RemanejarCotaUseCase
+    RegistrarMovimentoFilaUseCase
+    ConsultarPainelUseCase
+    ConsultarDetalhamentoItemUseCase
+    ConfigurarParametrosUseCase
+  }
+}
+package domain {
+  class "Repositórios abstratos" as REPO {
+    AuthRepository
+    ItemAgendamentoRepository
+    GeresRepository
+    UnidadeExecutanteRepository
+    OfertaRepository
+    MovimentoFilaRepository
+    PainelRepository
+    ParametrosRepository
+    SessaoStorage
+  }
+  class "Modelos (interfaces TS)" as MOD {
+    ItemAgendamento, Geres, UnidadeExecutante
+    OfertaVagas, CotaGeres, Remanejamento
+    MovimentoFila, LinhaPainel, Indicadores
+    DetalhamentoItem, ParametrosPainel, UsuarioSessao
+  }
+  class "Regras de exibição" as REG {
+    CLASSIFICACOES (cor, rótulo, faixa)
+    DIAGNOSTICOS (rótulo, tom)
+  }
+}
+package infrastructure {
+  class "Repositórios HTTP" as HTTP {
+    AuthHttpRepository
+    ItemAgendamentoHttpRepository
+    GeresHttpRepository
+    UnidadeExecutanteHttpRepository
+    OfertaHttpRepository
+    MovimentoFilaHttpRepository
+    PainelHttpRepository
+    ParametrosHttpRepository
+  }
+  class LocalStorageSessao
+  class "Interceptors" as INT {
+    authInterceptor (Bearer)
+    erroInterceptor (401 -> login; toast)
+  }
+  class "provideInfraestrutura()" as PROV
+}
+PAGES --> UCS : inject()
+PAGES --> CatalogoStore
+ShellLayout --> SessaoStore
+GUARD --> SessaoStore
+UCS --> REPO
+UCS --> SessaoStore
+CatalogoStore --> REPO
+SessaoStore --> REPO
+HTTP --|> REPO
+LocalStorageSessao --|> REPO
+INT ..> SessaoStore
+PROV ..> HTTP : registra
+REPO ..> MOD
+@enduml

@@ -1,0 +1,38 @@
+@startuml s09-painel
+!include ../estilo.iuml
+title UC09 Consultar painel de gestão de oferta — Sequência de projeto
+autonumber
+actor Usuário as U
+participant PainelPage as P
+participant "ConsultarPainelUseCase\n(front)" as FU
+participant PainelHttpRepository as FR
+participant PainelController as C
+participant ConsultarPainelUseCase as UC
+participant ParametrosPainelRepositoryAdapter as PR
+participant ConsultaConsolidadaJdbcAdapter as CC
+participant ItemAgendamentoRepositoryAdapter as IR
+participant CalculadoraIndicadores as K
+database PostgreSQL as DB
+U -> P : abre o painel
+P -> FU : competenciasDisponiveis()
+FU -> FR : GET /api/painel/competencias
+P -> FU : consultar(filtro: inicio, fim, geresId, classificacao, diagnostico)
+FU -> FR : consultar(filtro)
+FR -> C : GET /api/painel?inicio=&fim=&geresId=&...
+C -> UC : executar(FiltroPainel)
+UC -> PR : obter()
+UC -> CC : consolidarPorItem(periodo, geresId)
+CC -> DB : SUM(cotas) GROUP BY item;\nSUM(entradas, saidas) GROUP BY item;\nSUM(fila) na competência final
+CC --> UC : Map<itemId, DadosConsolidados>
+UC -> IR : listar(null, null)
+loop itens com dados
+  UC -> K : calcular(dados, parametros)
+  K --> UC : IndicadoresItem
+end
+UC -> UC : filtrar, ordenar por score desc,\nresumo por classificação
+UC --> C : PainelResultado
+C --> FR : 200 PainelResponse
+FR --> FU : Painel
+FU --> P : signal painel() atualizado
+P -> P : renderiza tabela, legenda e cartões
+@enduml

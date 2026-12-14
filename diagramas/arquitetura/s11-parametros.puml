@@ -1,0 +1,33 @@
+@startuml s11-parametros
+!include ../estilo.iuml
+title UC11 Configurar parâmetros do painel — Sequência de projeto
+autonumber
+actor Administrador as A
+participant ParametrosPage as P
+participant "ConfigurarParametrosUseCase\n(front)" as FU
+participant ParametrosHttpRepository as FR
+participant ParametrosPainelController as C
+participant ConfigurarParametrosPainelUseCase as UC
+participant ParametrosPainel as E
+participant ParametrosPainelRepositoryAdapter as PR
+database PostgreSQL as DB
+A -> P : abre Parâmetros
+P -> FU : consultar()
+FU -> FR : GET /api/parametros
+A -> P : altera valores e salva
+P -> FU : atualizar(parametros)
+FU -> FR : PUT /api/parametros
+FR -> C : ParametrosPainelRequest
+C -> E : new ParametrosPainel(...)
+E -> E : valida invariantes no construtor
+alt inválido
+  E --> C : RegraNegocioException
+  C --> FR : 422 com os campos
+else
+  C -> UC : atualizar(parametros)
+  UC -> PR : salvar(parametros)
+  PR -> DB : UPDATE parametros_painel WHERE id = 1
+  C --> FR : 200 ParametrosPainelResponse
+  FU --> P : toast "Parâmetros salvos"
+end
+@enduml

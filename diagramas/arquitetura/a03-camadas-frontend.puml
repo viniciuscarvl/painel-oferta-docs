@@ -1,0 +1,20 @@
+@startuml camadas-frontend
+!include ../estilo.iuml
+title Frontend — Clean Architecture (pastas e regra de dependência)
+package "src/app" {
+  package "presentation\n(páginas, layout, componentes, guards, pipes)" as PRE
+  package "application\n(casos de uso e stores com signals)" as APP
+  package "domain\n(modelos, repositórios abstratos, regras de exibição)" as DOM
+  package "infrastructure\n(repositórios HTTP, interceptors, storage, providers)" as INF
+}
+package "libs/ui\n(Spartan helm: botão, tabela, diálogo, select...)" as UI
+PRE ..> APP : injeta casos de uso
+PRE ..> DOM : modelos
+PRE ..> UI : componentes visuais
+APP ..> DOM : usa repositórios abstratos
+INF ..> DOM : implementa repositórios
+note right of INF
+  app.config.ts registra
+  { provide: Repositorio, useClass: RepositorioHttp }
+end note
+@enduml

@@ -1,0 +1,22 @@
+@startuml uc11-sequencia
+!include ../estilo.iuml
+title UC11 Configurar parâmetros do painel — Sequência (análise)
+actor Administrador as A
+boundary TelaParametros as T
+control ControleParametros as C
+entity ParametrosPainel as P
+A -> T : abre a configuração
+T -> C : consultar()
+C -> P : obter parâmetros vigentes
+C --> T : valores atuais
+A -> T : altera limiares e salva
+T -> C : atualizar(dados)
+C -> P : validar()
+alt 0 < ocupação mínima <= 1, 0 < cobertura risco de vazio < 1 <= cobertura de equilíbrio,\n0 < verde < amarelo < laranja
+  C -> P : atualizar
+  C --> T : parâmetros salvos
+  T --> A : o painel passa a usar os novos limiares
+else
+  C --> T : erros de validação
+end
+@enduml

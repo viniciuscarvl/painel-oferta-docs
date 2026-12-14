@@ -1,0 +1,95 @@
+@startuml modelo-dominio
+!include ../estilo.iuml
+title Modelo de Domínio (classes de análise — entidades)
+class Usuario <<entity>> {
+  nome
+  email
+  senha
+  perfil : {ADMINISTRADOR, GESTOR_CENTRAL,\n GESTOR_REGIONAL}
+  ativo
+}
+class ItemAgendamento <<entity>> {
+  codigo
+  nome
+  tipo : {CONSULTA, EXAME}
+  ativo
+}
+class Geres <<entity>> {
+  numero
+  nome
+  municipioSede
+  ativo
+}
+class UnidadeExecutante <<entity>> {
+  cnes
+  nome
+  municipio
+  nivel : {CENTRAL, REGIONAL}
+  ativo
+}
+class OfertaVagas <<entity>> {
+  competencia
+  totalOfertado()
+  totalOcupado()
+}
+class CotaGeres <<entity>> {
+  vagasOfertadas
+  vagasOcupadas
+  atendimentosRealizados
+  faltas
+  vagasLivres()
+}
+class Remanejamento <<entity>> {
+  quantidade
+  justificativa
+  dataHora
+}
+class MovimentoFila <<entity>> {
+  competencia
+  filaAtual
+  entradas
+  saidas
+}
+class ParametrosPainel <<entity>> {
+  ocupacaoMinima = 0,70
+  coberturaMaximaEquilibrio = 1,30
+  coberturaMinimaRiscoVazio = 0,90
+  pesoInsuficienciaOferta = 0,70
+  limiteVerde = 1,5
+  limiteAmarelo = 3,0
+  limiteLaranja = 5,0
+}
+class IndicadoresItem <<entity>> {
+  oferta
+  ocupacao
+  demandaMensal
+  filaAtual
+  percentualOcupacao
+  perdaPrimaria
+  perdaSecundaria
+  cobertura
+  pressaoFila
+  ofertaVsFila
+  scoreRisco
+  classificacao
+  diagnostico
+  vagasLivres
+  mesesParaZerarFila
+  crescimentoMensal
+  prazoRealista
+}
+Usuario "0..*" --> "0..1" Geres : vinculado a
+UnidadeExecutante "0..*" --> "1" Geres : localizada em
+OfertaVagas "0..*" --> "1" ItemAgendamento
+OfertaVagas "0..*" --> "1" UnidadeExecutante
+OfertaVagas "1" *-- "1..*" CotaGeres : distribui
+CotaGeres "0..*" --> "1" Geres : destinada a
+Remanejamento "0..*" --> "1" OfertaVagas
+Remanejamento --> "1" Geres : origem
+Remanejamento --> "1" Geres : destino
+Remanejamento "0..*" --> "1" Usuario : responsável
+MovimentoFila "0..*" --> "1" ItemAgendamento
+MovimentoFila "0..*" --> "1" Geres : demanda da
+IndicadoresItem ..> ItemAgendamento
+IndicadoresItem ..> ParametrosPainel : usa
+@enduml

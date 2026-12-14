@@ -1,0 +1,47 @@
+@startuml uc08-classes
+allowmixing
+!include ../estilo.iuml
+title UC08 Remanejar cotas entre Geres — Classes de análise
+actor "Gestor Central" as GC
+class DialogoRemanejamento <<boundary>> {
+  geresOrigem
+  geresDestino
+  quantidade
+  justificativa
+  confirmar()
+}
+class TelaHistoricoRemanejamentos <<boundary>> {
+  competencia
+  listar()
+}
+class ControleRemanejamento <<control>> {
+  remanejar(ofertaId, dados)
+  listarHistorico(competencia)
+}
+class OfertaVagas <<entity>> {
+  remanejar(origem, destino, quantidade)
+}
+class CotaGeres <<entity>> {
+  vagasLivres()
+  reduzir(quantidade)
+  acrescentar(quantidade)
+}
+class Remanejamento <<entity>> {
+  quantidade
+  justificativa
+  dataHora
+}
+class Usuario <<entity>>
+class Geres <<entity>>
+GC -- DialogoRemanejamento
+GC -- TelaHistoricoRemanejamentos
+DialogoRemanejamento --> ControleRemanejamento
+TelaHistoricoRemanejamentos --> ControleRemanejamento
+ControleRemanejamento --> OfertaVagas
+ControleRemanejamento --> Remanejamento
+ControleRemanejamento --> Usuario
+ControleRemanejamento --> Geres
+OfertaVagas *-- CotaGeres
+Remanejamento --> OfertaVagas
+Remanejamento --> Usuario
+@enduml

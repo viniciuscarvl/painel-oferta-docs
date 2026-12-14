@@ -1,0 +1,63 @@
+@startuml web
+!include ../estilo.iuml
+left to right direction
+title Backend — Adaptadores web (REST) e configuração
+package infrastructure.web.controller {
+  class AuthController {
+    POST /api/auth/login
+  }
+  class ItemAgendamentoController {
+    /api/itens-agendamento
+  }
+  class GeresController {
+    /api/geres
+  }
+  class UnidadeExecutanteController {
+    /api/unidades-executantes
+  }
+  class OfertaVagasController {
+    /api/ofertas
+  }
+  class RemanejamentoController {
+    /api/remanejamentos
+  }
+  class MovimentoFilaController {
+    /api/movimentos-fila
+  }
+  class PainelController {
+    /api/painel
+  }
+  class ParametrosPainelController {
+    /api/parametros
+  }
+}
+package infrastructure.web.dto {
+  class "*Request <<record>>" as REQ
+  class "*Response <<record>>" as RES
+}
+package infrastructure.web.handler {
+  class GlobalExceptionHandler {
+    RegraNegocio -> 422
+    RecursoNaoEncontrado -> 404
+    OperacaoNaoPermitida -> 403
+    Validação -> 400 (ProblemDetail)
+  }
+}
+package infrastructure.config {
+  class UseCaseConfig {
+    @Bean de cada caso de uso
+  }
+  class TransacaoSpring {
+    TransactionTemplate
+  }
+}
+package application.usecase as UC {
+}
+AuthController ..> UC
+OfertaVagasController ..> UC
+PainelController ..> UC
+ItemAgendamentoController ..> REQ
+ItemAgendamentoController ..> RES
+UseCaseConfig ..> UC : instancia
+TransacaoSpring ..|> "application.port.Transacao"
+@enduml

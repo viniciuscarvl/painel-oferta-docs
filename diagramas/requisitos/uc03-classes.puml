@@ -1,0 +1,38 @@
+@startuml uc03-classes
+allowmixing
+!include ../estilo.iuml
+title UC03 Manter Geres — Classes de análise
+actor Administrador
+class TelaGeres <<boundary>> {
+  filtro
+  listar()
+  inativar(id)
+}
+class FormularioGeres <<boundary>> {
+  numero
+  nome
+  municipioSede
+  ativo
+  salvar()
+}
+class ControleGeres <<control>> {
+  listar(filtro)
+  cadastrar(dados)
+  atualizar(id, dados)
+  inativar(id)
+  validarUnicidade()
+}
+class Geres <<entity>> {
+  numero
+  nome
+  municipioSede
+  ativo
+  ativar()
+  inativar()
+}
+Administrador -- TelaGeres
+Administrador -- FormularioGeres
+TelaGeres --> ControleGeres
+FormularioGeres --> ControleGeres
+ControleGeres --> Geres
+@enduml

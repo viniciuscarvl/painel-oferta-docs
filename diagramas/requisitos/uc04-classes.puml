@@ -1,0 +1,44 @@
+@startuml uc04-classes
+allowmixing
+!include ../estilo.iuml
+title UC04 Manter unidades executantes — Classes de análise
+actor Administrador
+class TelaUnidadesExecutantes <<boundary>> {
+  filtro
+  listar()
+  inativar(id)
+}
+class FormularioUnidadeExecutante <<boundary>> {
+  cnes
+  nome
+  municipio
+  nivel
+  geres
+  salvar()
+}
+class ControleUnidadeExecutante <<control>> {
+  listar(filtro)
+  cadastrar(dados)
+  atualizar(id, dados)
+  inativar(id)
+  validarCnes()
+}
+class UnidadeExecutante <<entity>> {
+  cnes
+  nome
+  municipio
+  nivel
+  ativo
+}
+class Geres <<entity>> {
+  numero
+  nome
+}
+Administrador -- TelaUnidadesExecutantes
+Administrador -- FormularioUnidadeExecutante
+TelaUnidadesExecutantes --> ControleUnidadeExecutante
+FormularioUnidadeExecutante --> ControleUnidadeExecutante
+ControleUnidadeExecutante --> UnidadeExecutante
+ControleUnidadeExecutante --> Geres
+UnidadeExecutante --> Geres : localizada em
+@enduml

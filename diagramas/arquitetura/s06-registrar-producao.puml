@@ -1,0 +1,38 @@
+@startuml s06-registrar-producao
+!include ../estilo.iuml
+title UC06 Registrar ocupação e comparecimento — Sequência de projeto
+autonumber
+actor "Gestor Central" as G
+participant OfertaDetalhePage as P
+participant "RegistrarProducaoUseCase\n(front)" as FU
+participant OfertaHttpRepository as FR
+participant OfertaVagasController as C
+participant RegistrarProducaoOfertaUseCase as UC
+participant TransacaoSpring as TX
+participant OfertaVagasRepositoryAdapter as OR
+participant OfertaVagas as O
+participant CotaGeres as Q
+database PostgreSQL as DB
+G -> P : informa ocupadas, realizados e faltas por cota
+P -> FU : registrar(ofertaId, producao[])
+FU -> FR : registrarProducao(ofertaId, producao[])
+FR -> C : PUT /api/ofertas/{id}/producao
+C -> UC : executar(ofertaId, List<ProducaoCota>)
+UC -> TX : executar(...)
+UC -> OR : buscarPorId(id)
+OR -> DB : SELECT oferta + cotas
+loop cada ProducaoCota
+  UC -> O : registrarProducao(geresId, ocupadas, realizados, faltas)
+  O -> Q : registrarProducao(...)
+  Q -> Q : valida RN07
+end
+alt alguma cota inválida
+  Q --> UC : RegraNegocioException (rollback)
+  C --> FR : 422 com a cota e a regra
+else
+  UC -> OR : salvar(oferta)
+  OR -> DB : UPDATE cota_geres
+  C --> FR : 200 OfertaResponse
+  FU --> P : totais e percentuais atualizados
+end
+@enduml

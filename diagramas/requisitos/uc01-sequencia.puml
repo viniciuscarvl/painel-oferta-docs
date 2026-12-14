@@ -1,0 +1,19 @@
+@startuml uc01-sequencia
+!include ../estilo.iuml
+title UC01 Autenticar usuário — Sequência (análise)
+actor Usuário as U
+boundary TelaLogin as T
+control ControleAutenticacao as C
+entity Usuario as E
+U -> T : informa e-mail e senha
+T -> C : autenticar(email, senha)
+C -> E : buscar por e-mail
+alt usuário existe, ativo e senha confere
+  C -> C : emitirToken(usuario)
+  C --> T : token + perfil
+  T --> U : abre o painel
+else credenciais inválidas ou usuário inativo
+  C --> T : erro "Credenciais inválidas"
+  T --> U : exibe mensagem
+end
+@enduml

@@ -1,0 +1,48 @@
+@startuml uc05-classes
+allowmixing
+!include ../estilo.iuml
+title UC05 Registrar oferta de vagas — Classes de análise
+actor "Gestor Central" as GC
+class TelaOfertas <<boundary>> {
+  competencia
+  listar()
+  excluir(id)
+}
+class FormularioOferta <<boundary>> {
+  competencia
+  item
+  unidadeExecutante
+  cotas[geres, vagas]
+  salvar()
+}
+class ControleOferta <<control>> {
+  listar(competencia, filtros)
+  registrar(dados)
+  excluir(id)
+}
+class OfertaVagas <<entity>> {
+  competencia
+  adicionarCota(geres, vagas)
+  totalOfertado()
+  possuiOcupacao()
+}
+class CotaGeres <<entity>> {
+  vagasOfertadas
+  vagasOcupadas
+}
+class ItemAgendamento <<entity>>
+class UnidadeExecutante <<entity>>
+class Geres <<entity>>
+GC -- TelaOfertas
+GC -- FormularioOferta
+TelaOfertas --> ControleOferta
+FormularioOferta --> ControleOferta
+ControleOferta --> OfertaVagas
+ControleOferta --> ItemAgendamento
+ControleOferta --> UnidadeExecutante
+ControleOferta --> Geres
+OfertaVagas *-- "1..*" CotaGeres
+OfertaVagas --> ItemAgendamento
+OfertaVagas --> UnidadeExecutante
+CotaGeres --> Geres
+@enduml

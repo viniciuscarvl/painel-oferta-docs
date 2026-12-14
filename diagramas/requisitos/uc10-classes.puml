@@ -1,0 +1,31 @@
+@startuml uc10-classes
+allowmixing
+!include ../estilo.iuml
+title UC10 Consultar detalhamento do item — Classes de análise
+actor Usuário
+class TelaDetalheItem <<boundary>> {
+  item
+  periodo
+  geres
+  consultar()
+}
+class ControleDetalheItem <<control>> {
+  detalhar(item, periodo, geres)
+}
+class CalculadoraIndicadores <<control>>
+class ItemAgendamento <<entity>>
+class OfertaVagas <<entity>>
+class CotaGeres <<entity>>
+class MovimentoFila <<entity>>
+class ParametrosPainel <<entity>>
+class IndicadoresItem <<entity>>
+Usuário -- TelaDetalheItem
+TelaDetalheItem --> ControleDetalheItem
+ControleDetalheItem --> ItemAgendamento
+ControleDetalheItem --> OfertaVagas
+ControleDetalheItem --> MovimentoFila
+ControleDetalheItem --> ParametrosPainel
+ControleDetalheItem --> CalculadoraIndicadores
+OfertaVagas *-- CotaGeres
+CalculadoraIndicadores --> IndicadoresItem
+@enduml

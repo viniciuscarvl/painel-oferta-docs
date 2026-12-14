@@ -1,0 +1,42 @@
+@startuml casos-de-uso
+!include ../estilo.iuml
+left to right direction
+title Diagrama de Casos de Uso — Painel de Gestão de Oferta Ambulatorial
+actor "Usuário" as U
+actor "Administrador" as A
+actor "Gestor Central\n(GRAMB)" as GC
+actor "Gestor Regional\n(GERES)" as GR
+A --|> U
+GC --|> U
+GR --|> U
+rectangle "Painel de Gestão de Oferta Ambulatorial" {
+  usecase "UC01 Autenticar usuário" as UC01
+  usecase "UC02 Manter itens de agendamento" as UC02
+  usecase "UC03 Manter Geres" as UC03
+  usecase "UC04 Manter unidades executantes" as UC04
+  usecase "UC05 Registrar oferta de vagas" as UC05
+  usecase "UC06 Registrar ocupação e comparecimento" as UC06
+  usecase "UC07 Registrar movimento da fila" as UC07
+  usecase "UC08 Remanejar cotas entre Geres" as UC08
+  usecase "UC09 Consultar painel de gestão de oferta" as UC09
+  usecase "UC10 Consultar detalhamento do item" as UC10
+  usecase "UC11 Configurar parâmetros do painel" as UC11
+}
+U --> UC01
+U --> UC09
+U --> UC10
+A --> UC02
+A --> UC03
+A --> UC04
+A --> UC11
+A --> UC05
+A --> UC06
+A --> UC07
+A --> UC08
+GC --> UC05
+GC --> UC06
+GC --> UC07
+GC --> UC08
+GR --> UC07
+UC10 .> UC09 : <<extend>>
+@enduml

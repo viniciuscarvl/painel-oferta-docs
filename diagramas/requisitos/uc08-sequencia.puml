@@ -1,0 +1,26 @@
+@startuml uc08-sequencia
+!include ../estilo.iuml
+title UC08 Remanejar cotas entre Geres — Sequência (análise)
+actor "Gestor Central" as GC
+boundary DialogoRemanejamento as D
+control ControleRemanejamento as C
+entity OfertaVagas as O
+entity CotaGeres as Q
+entity Remanejamento as R
+GC -> D : escolhe Geres de origem e destino, quantidade e justificativa
+D -> C : remanejar(ofertaId, dados)
+C -> O : buscar oferta
+C -> O : remanejar(origem, destino, quantidade)
+O -> Q : vagasLivres() da origem
+alt origem = destino ou quantidade > vagas livres
+  O --> C : erro de regra de negócio
+  C --> D : exibe o motivo
+else válido
+  O -> Q : origem.reduzir(quantidade)
+  O -> Q : destino.acrescentar(quantidade)\n(cria a cota se não existir)
+  C -> O : salvar
+  C -> R : registrar(oferta, origem, destino, quantidade, justificativa, usuário, data/hora)
+  C --> D : remanejamento concluído
+  D --> GC : cotas atualizadas
+end
+@enduml

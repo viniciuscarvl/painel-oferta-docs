@@ -1,0 +1,25 @@
+@startuml uc07-sequencia
+!include ../estilo.iuml
+title UC07 Registrar movimento da fila — Sequência (análise)
+actor "Gestor" as G
+boundary FormularioMovimentoFila as F
+control ControleMovimentoFila as C
+entity Usuario as U
+entity MovimentoFila as M
+G -> F : informa competência, item, Geres, fila atual, entradas e saídas
+F -> C : registrar(dados)
+C -> U : obter usuário autenticado
+alt Gestor Regional de outra Geres
+  C --> F : erro "Sem permissão para esta Geres"
+else permitido
+  C -> C : validar valores >= 0
+  C -> M : buscar (competência, item, Geres)
+  alt já existe
+    C -> M : atualizar(fila, entradas, saídas)
+  else não existe
+    C -> M : criar(...)
+  end
+  C --> F : movimento registrado
+  F --> G : mensagem de sucesso
+end
+@enduml

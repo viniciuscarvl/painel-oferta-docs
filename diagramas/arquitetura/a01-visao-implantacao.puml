@@ -1,0 +1,27 @@
+@startuml visao-implantacao
+!include ../estilo.iuml
+title Visão de implantação (contêineres Docker)
+actor "Usuário" as U
+node "Navegador" as B {
+  artifact "SPA Angular 22\n(Tailwind + Spartan)" as SPA
+}
+node "Contêiner painel-oferta-web\n(nginx)" as WEB {
+  artifact "arquivos estáticos\n/usr/share/nginx/html" as EST
+  component "proxy reverso /api" as PX
+}
+node "Contêiner painel-oferta-api\n(Eclipse Temurin JRE 25)" as API {
+  component "Spring Boot 4.2\nREST /api" as SB
+  component "Flyway" as FW
+}
+database "Contêiner postgres\n(PostgreSQL 17)" as DB
+U --> SPA
+SPA --> EST : HTTP 80 (GET /)
+SPA --> PX : HTTP 80 (/api/**, JWT Bearer)
+PX --> SB : HTTP 8080
+SB --> DB : JDBC 5432
+FW --> DB : migrações V1..V3
+note right of API
+  docker-compose.yml do repositório
+  painel-oferta-api sobe API + PostgreSQL
+end note
+@enduml

@@ -1,0 +1,26 @@
+@startuml uc11-classes
+allowmixing
+!include ../estilo.iuml
+title UC11 Configurar parâmetros do painel — Classes de análise
+actor Administrador
+class TelaParametros <<boundary>> {
+  ocupacaoMinima
+  coberturaMaximaEquilibrio
+  coberturaMinimaRiscoVazio
+  pesoInsuficienciaOferta
+  limiteVerde
+  limiteAmarelo
+  limiteLaranja
+  salvar()
+}
+class ControleParametros <<control>> {
+  consultar()
+  atualizar(dados)
+}
+class ParametrosPainel <<entity>> {
+  validar()
+}
+Administrador -- TelaParametros
+TelaParametros --> ControleParametros
+ControleParametros --> ParametrosPainel
+@enduml

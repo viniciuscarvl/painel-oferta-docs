@@ -1,0 +1,40 @@
+@startuml seguranca
+!include ../estilo.iuml
+left to right direction
+title Backend — Segurança
+package infrastructure.security {
+  class SecurityConfig {
+    +securityFilterChain(http) : SecurityFilterChain
+    +jwtDecoder() / jwtEncoder()
+    +jwtAuthenticationConverter()
+    +corsConfigurationSource()
+  }
+  class JwtProperties <<record>> {
+    segredo : String
+    validadeHoras : long
+  }
+  class JwtGeradorToken {
+    -encoder : JwtEncoder
+    +gerar(usuario) : TokenAcesso
+  }
+  class BCryptCodificadorSenha {
+    +confere(senha, hash)
+  }
+  class SpringContextoUsuario {
+    +usuarioAtual() : Usuario
+  }
+}
+interface "application.port.GeradorToken" as GT
+interface "application.port.CodificadorSenha" as CS
+interface "application.port.ContextoUsuario" as CU
+JwtGeradorToken ..|> GT
+BCryptCodificadorSenha ..|> CS
+SpringContextoUsuario ..|> CU
+SecurityConfig ..> JwtProperties
+JwtGeradorToken ..> JwtProperties
+note bottom of SecurityConfig
+  Stateless; OAuth2 Resource Server com JWT HS256.
+  Claim "perfil" vira authority ROLE_<PERFIL>.
+  Autorização por URL + método HTTP (matriz de permissões).
+end note
+@enduml

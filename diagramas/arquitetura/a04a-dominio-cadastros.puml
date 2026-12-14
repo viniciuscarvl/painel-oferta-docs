@@ -1,0 +1,83 @@
+@startuml dominio-cadastros
+!include ../estilo.iuml
+left to right direction
+title Backend — Domínio: cadastros, usuário e exceções
+package domain.comum {
+  class Periodo <<record>> {
+    +inicio : YearMonth
+    +fim : YearMonth
+    +{static} de(inicio, fim) : Periodo
+    +quantidadeMeses() : int
+  }
+  class DominioException
+  class RegraNegocioException
+  class RecursoNaoEncontradoException
+  class OperacaoNaoPermitidaException
+  DominioException <|-- RegraNegocioException
+  DominioException <|-- RecursoNaoEncontradoException
+  DominioException <|-- OperacaoNaoPermitidaException
+}
+package domain.item {
+  class ItemAgendamento {
+    -id : Long
+    -codigo : String
+    -nome : String
+    -tipo : TipoItem
+    -ativo : boolean
+    +{static} novo(codigo, nome, tipo)
+    +atualizar(codigo, nome, tipo)
+    +ativar() / inativar()
+  }
+  enum TipoItem {
+    CONSULTA
+    EXAME
+  }
+  interface ItemAgendamentoRepository {
+    +salvar(item) : ItemAgendamento
+    +buscarPorId(id) : Optional
+    +existeCodigo(codigo, ignorarId) : boolean
+    +listar(busca, ativo) : List
+  }
+}
+package domain.geres {
+  class Geres {
+    -id, numero, nome, municipioSede, ativo
+    +{static} nova(numero, nome, sede)
+    +atualizar(...) / ativar() / inativar()
+  }
+  interface GeresRepository
+}
+package domain.unidade {
+  class UnidadeExecutante {
+    -id, cnes, nome, municipio
+    -nivel : NivelUnidade
+    -geresId : Long
+    -ativo : boolean
+    +{static} nova(...)
+    +atualizar(...) / ativar() / inativar()
+  }
+  enum NivelUnidade {
+    CENTRAL
+    REGIONAL
+  }
+  interface UnidadeExecutanteRepository
+}
+package domain.usuario {
+  class Usuario {
+    -id, nome, email, senhaHash
+    -perfil : Perfil
+    -geresId : Long
+    -ativo : boolean
+    +podeRegistrarFilaDa(geresId) : boolean
+  }
+  enum Perfil {
+    ADMINISTRADOR
+    GESTOR_CENTRAL
+    GESTOR_REGIONAL
+  }
+  interface UsuarioRepository {
+    +buscarPorEmail(email)
+    +buscarPorId(id)
+  }
+}
+@enduml

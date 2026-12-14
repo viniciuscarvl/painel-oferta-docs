@@ -1,0 +1,36 @@
+@startuml s04-manter
+!include ../estilo.iuml
+title UC04 Manter unidades executantes — Sequência de projeto (inclusão; alteração e inativação são análogas)
+autonumber
+actor Administrador as A
+participant "UnidadesExecutantesPage" as P
+participant "ManterUnidadeExecutanteUseCase\n(front)" as FU
+participant "UnidadeExecutanteHttpRepository" as FR
+participant "UnidadeExecutanteController" as C
+participant "ManterUnidadeExecutanteUseCase" as UC
+participant "UnidadeExecutante" as E
+participant "UnidadeExecutanteRepositoryAdapter" as AD
+database PostgreSQL as DB
+A -> P : preenche o diálogo e salva
+P -> FU : cadastrar(dados)
+FU -> FR : criar(dados)
+FR -> C : POST /api/unidades-executantes (UnidadeExecutanteRequest)
+C -> C : @Valid (Bean Validation)
+C -> UC : cadastrar(dados)
+UC -> AD : existeCnes(cnes, id) + Geres ativa
+AD -> DB : SELECT
+alt duplicado
+  UC --> C : RegraNegocioException
+  C --> FR : 422 ProblemDetail
+  FR --> P : toast de erro
+else ok
+  UC -> E : UnidadeExecutante.novo(...)
+  UC -> AD : salvar(entidade)
+  AD -> DB : INSERT
+  AD --> UC : entidade com id
+  C --> FR : 201 Response
+  FU -> FU : CatalogoStore.recarregar()
+  FU --> P : lista atualizada + toast de sucesso
+end
+note over P, C : Alterar: PUT /api/unidades-executantes/{id}. Inativar/ativar: PATCH /api/unidades-executantes/{id}/inativar | /ativar
+@enduml

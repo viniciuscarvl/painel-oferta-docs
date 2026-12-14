@@ -1,0 +1,36 @@
+@startuml s03-manter
+!include ../estilo.iuml
+title UC03 Manter Geres — Sequência de projeto (inclusão; alteração e inativação são análogas)
+autonumber
+actor Administrador as A
+participant "GeresPage" as P
+participant "ManterGeresUseCase\n(front)" as FU
+participant "GeresHttpRepository" as FR
+participant "GeresController" as C
+participant "ManterGeresUseCase" as UC
+participant "Geres" as E
+participant "GeresRepositoryAdapter" as AD
+database PostgreSQL as DB
+A -> P : preenche o diálogo e salva
+P -> FU : cadastrar(dados)
+FU -> FR : criar(dados)
+FR -> C : POST /api/geres (GeresRequest)
+C -> C : @Valid (Bean Validation)
+C -> UC : cadastrar(dados)
+UC -> AD : existeNumero(numero, id)
+AD -> DB : SELECT
+alt duplicado
+  UC --> C : RegraNegocioException
+  C --> FR : 422 ProblemDetail
+  FR --> P : toast de erro
+else ok
+  UC -> E : Geres.novo(...)
+  UC -> AD : salvar(entidade)
+  AD -> DB : INSERT
+  AD --> UC : entidade com id
+  C --> FR : 201 Response
+  FU -> FU : CatalogoStore.recarregar()
+  FU --> P : lista atualizada + toast de sucesso
+end
+note over P, C : Alterar: PUT /api/geres/{id}. Inativar/ativar: PATCH /api/geres/{id}/inativar | /ativar
+@enduml

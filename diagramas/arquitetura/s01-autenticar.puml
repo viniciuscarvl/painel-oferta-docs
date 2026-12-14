@@ -1,0 +1,39 @@
+@startuml s01-autenticar
+!include ../estilo.iuml
+title UC01 Autenticar usuário — Sequência de projeto
+autonumber
+actor Usuário as U
+participant "LoginPage" as P
+participant "AutenticarUsuarioUseCase\n(front)" as FU
+participant "AuthHttpRepository" as FR
+participant "SessaoStore" as SS
+participant "AuthController" as C
+participant "AutenticarUsuarioUseCase" as UC
+participant "UsuarioRepositoryAdapter" as UR
+participant "BCryptCodificadorSenha" as CS
+participant "JwtGeradorToken" as GT
+database PostgreSQL as DB
+U -> P : e-mail e senha
+P -> FU : executar(email, senha)
+FU -> FR : login(credenciais)
+FR -> C : POST /api/auth/login {email, senha}
+C -> UC : executar(email, senha)
+UC -> UR : buscarPorEmail(email)
+UR -> DB : SELECT usuario
+UR --> UC : Optional<Usuario>
+UC -> CS : confere(senha, senhaHash)
+alt usuário inexistente, inativo ou senha errada
+  UC --> C : RegraNegocioException("E-mail ou senha inválidos")
+  C --> FR : 401 ProblemDetail
+  FR --> P : erro exibido no formulário
+else válido
+  UC -> GT : gerar(usuario)
+  GT --> UC : TokenAcesso(token, expiraEm, usuario)
+  C --> FR : 200 LoginResponse
+  FR --> FU : sessão
+  FU -> SS : iniciar(sessão)
+  SS -> SS : LocalStorageSessao.salvar
+  FU --> P : ok
+  P -> P : router.navigate('/painel')
+end
+@enduml

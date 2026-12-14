@@ -1,0 +1,105 @@
+@startuml modelo-dados
+!include ../estilo.iuml
+title Modelo físico de dados (PostgreSQL)
+hide circle
+skinparam linetype ortho
+entity "item_agendamento" as item {
+  * id : bigserial <<PK>>
+  --
+  * codigo : varchar(20) <<UK>>
+  * nome : varchar(150)
+  * tipo : varchar(20)
+  * ativo : boolean
+}
+entity "geres" as geres {
+  * id : bigserial <<PK>>
+  --
+  * numero : integer <<UK>>
+  * nome : varchar(100)
+  * municipio_sede : varchar(100)
+  * ativo : boolean
+}
+entity "unidade_executante" as ue {
+  * id : bigserial <<PK>>
+  --
+  * cnes : char(7) <<UK>>
+  * nome : varchar(150)
+  * municipio : varchar(100)
+  * nivel : varchar(20)
+  * geres_id : bigint <<FK>>
+  * ativo : boolean
+}
+entity "oferta_vagas" as of {
+  * id : bigserial <<PK>>
+  --
+  * competencia : date (1º dia do mês)
+  * item_id : bigint <<FK>>
+  * unidade_id : bigint <<FK>>
+  UK (competencia, item_id, unidade_id)
+}
+entity "cota_geres" as cota {
+  * id : bigserial <<PK>>
+  --
+  * oferta_id : bigint <<FK>>
+  * geres_id : bigint <<FK>>
+  * vagas_ofertadas : integer
+  * vagas_ocupadas : integer
+  * atendimentos_realizados : integer
+  * faltas : integer
+  UK (oferta_id, geres_id)
+}
+entity "remanejamento" as rem {
+  * id : bigserial <<PK>>
+  --
+  * oferta_id : bigint <<FK>>
+  * geres_origem_id : bigint <<FK>>
+  * geres_destino_id : bigint <<FK>>
+  * quantidade : integer
+  * justificativa : varchar(500)
+  * usuario_id : bigint <<FK>>
+  * usuario_nome : varchar(150)
+  * data_hora : timestamp
+}
+entity "movimento_fila" as mov {
+  * id : bigserial <<PK>>
+  --
+  * competencia : date
+  * item_id : bigint <<FK>>
+  * geres_id : bigint <<FK>>
+  * fila_atual : integer
+  * entradas : integer
+  * saidas : integer
+  UK (competencia, item_id, geres_id)
+}
+entity "parametros_painel" as par {
+  * id : smallint <<PK>> (= 1)
+  --
+  * ocupacao_minima : numeric(5,4)
+  * cobertura_maxima_equilibrio : numeric(6,4)
+  * cobertura_minima_risco_vazio : numeric(6,4)
+  * peso_insuficiencia_oferta : numeric(6,4)
+  * limite_verde : numeric(8,4)
+  * limite_amarelo : numeric(8,4)
+  * limite_laranja : numeric(8,4)
+}
+entity "usuario" as usu {
+  * id : bigserial <<PK>>
+  --
+  * nome : varchar(150)
+  * email : varchar(150) <<UK>>
+  * senha_hash : varchar(100)
+  * perfil : varchar(30)
+  geres_id : bigint <<FK>>
+  * ativo : boolean
+}
+ue }o--|| geres
+of }o--|| item
+of }o--|| ue
+cota }|--|| of
+cota }o--|| geres
+rem }o--|| of
+rem }o--|| usu
+mov }o--|| item
+mov }o--|| geres
+usu }o--o| geres
+@enduml

@@ -1,0 +1,61 @@
+@startuml persistencia
+!include ../estilo.iuml
+left to right direction
+title Backend — Adaptadores de persistência
+package infrastructure.persistence.entity {
+  class ItemAgendamentoEntity <<@Entity>>
+  class GeresEntity <<@Entity>>
+  class UnidadeExecutanteEntity <<@Entity>>
+  class OfertaVagasEntity <<@Entity>> {
+    @OneToMany(cascade=ALL, orphanRemoval)
+    cotas : List<CotaGeresEntity>
+  }
+  class CotaGeresEntity <<@Entity>>
+  class RemanejamentoEntity <<@Entity>>
+  class MovimentoFilaEntity <<@Entity>>
+  class ParametrosPainelEntity <<@Entity>>
+  class UsuarioEntity <<@Entity>>
+  OfertaVagasEntity *-- CotaGeresEntity
+}
+package infrastructure.persistence.jpa {
+  interface "*JpaRepository" as JPA <<Spring Data>>
+}
+package infrastructure.persistence.mapper {
+  class "*Mapper" as MAP {
+    +{static} paraDominio(entity)
+    +{static} paraEntidade(dominio)
+  }
+}
+package infrastructure.persistence.adapter {
+  class ItemAgendamentoRepositoryAdapter
+  class GeresRepositoryAdapter
+  class UnidadeExecutanteRepositoryAdapter
+  class OfertaVagasRepositoryAdapter
+  class RemanejamentoRepositoryAdapter
+  class MovimentoFilaRepositoryAdapter
+  class ParametrosPainelRepositoryAdapter
+  class UsuarioRepositoryAdapter
+  class ConsultaConsolidadaJdbcAdapter {
+    NamedParameterJdbcTemplate
+    SQL de agregação (SUM / GROUP BY)
+  }
+}
+package domain <<Frame>> {
+  interface ItemAgendamentoRepository
+  interface OfertaVagasRepository
+  interface "demais repositórios" as DR
+}
+package application.port <<Frame>> {
+  interface ConsultaConsolidadaPort
+}
+ItemAgendamentoRepositoryAdapter ..|> ItemAgendamentoRepository
+OfertaVagasRepositoryAdapter ..|> OfertaVagasRepository
+GeresRepositoryAdapter ..|> DR
+ConsultaConsolidadaJdbcAdapter ..|> ConsultaConsolidadaPort
+ItemAgendamentoRepositoryAdapter --> JPA
+OfertaVagasRepositoryAdapter --> JPA
+ItemAgendamentoRepositoryAdapter ..> MAP
+OfertaVagasRepositoryAdapter ..> MAP
+JPA ..> ItemAgendamentoEntity
+JPA ..> OfertaVagasEntity
+@enduml

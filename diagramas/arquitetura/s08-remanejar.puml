@@ -1,0 +1,38 @@
+@startuml s08-remanejar
+!include ../estilo.iuml
+title UC08 Remanejar cotas entre Geres — Sequência de projeto
+autonumber
+actor "Gestor Central" as G
+participant "OfertaDetalhePage\n(diálogo)" as P
+participant "RemanejarCotaUseCase\n(front)" as FU
+participant OfertaHttpRepository as FR
+participant OfertaVagasController as C
+participant RemanejarCotaUseCase as UC
+participant TransacaoSpring as TX
+participant OfertaVagasRepositoryAdapter as OR
+participant OfertaVagas as O
+participant SpringContextoUsuario as CU
+participant RemanejamentoRepositoryAdapter as RR
+database PostgreSQL as DB
+G -> P : origem, destino, quantidade, justificativa
+P -> FU : remanejar(ofertaId, dados)
+FU -> FR : remanejar(ofertaId, dados)
+FR -> C : POST /api/ofertas/{id}/remanejamentos
+C -> UC : executar(ofertaId, DadosRemanejamento)
+UC -> TX : executar(...)
+UC -> OR : buscarPorId(id)
+UC -> O : remanejar(origem, destino, quantidade)
+alt RN11 violada
+  O --> UC : RegraNegocioException
+  C --> FR : 422
+else
+  O -> O : origem.reduzir / destino.acrescentar (cria cota)
+  UC -> OR : salvar(oferta)
+  OR -> DB : UPDATE/INSERT cota_geres
+  UC -> CU : usuarioAtual()
+  UC -> RR : salvar(Remanejamento.registrar(..., usuario, agora))
+  RR -> DB : INSERT remanejamento
+  C --> FR : 201 RemanejamentoResponse
+  FU --> P : fecha diálogo; recarrega oferta e histórico
+end
+@enduml

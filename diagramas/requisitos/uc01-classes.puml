@@ -1,0 +1,25 @@
+@startuml uc01-classes
+allowmixing
+!include ../estilo.iuml
+title UC01 Autenticar usuário — Classes de análise
+actor Usuário
+class TelaLogin <<boundary>> {
+  email
+  senha
+  entrar()
+}
+class ControleAutenticacao <<control>> {
+  autenticar(email, senha)
+  emitirToken(usuario)
+}
+class Usuario <<entity>> {
+  email
+  senha
+  perfil
+  ativo
+  senhaConfere(senha)
+}
+Usuário -- TelaLogin
+TelaLogin --> ControleAutenticacao
+ControleAutenticacao --> Usuario
+@enduml

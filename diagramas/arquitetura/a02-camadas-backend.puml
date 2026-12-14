@@ -1,0 +1,31 @@
+@startuml camadas-backend
+!include ../estilo.iuml
+title Backend — Clean Architecture (pacotes e regra de dependência)
+package "br.com.painelofertas" {
+  package "infrastructure (adaptadores e frameworks)" as INF {
+    package "web\n(controllers, DTOs, handler)" as WEB
+    package "persistence\n(JPA entities, Spring Data, adapters, JDBC)" as PER
+    package "security\n(Spring Security, JWT, BCrypt)" as SEC
+    package "config\n(montagem dos casos de uso, transação)" as CFG
+  }
+  package "application (casos de uso)" as APP {
+    package "usecase\n(um pacote por funcionalidade)" as UC
+    package "port\n(portas de saída: Transacao, CodificadorSenha,\nGeradorToken, ContextoUsuario, ConsultaConsolidadaPort)" as PORT
+  }
+  package "domain (regras de negócio)" as DOM {
+    package "item, geres, unidade, oferta,\nfila, usuario, painel, comum" as ENT
+  }
+}
+WEB ..> UC : chama
+CFG ..> UC : instancia
+PER ..> ENT : implementa repositórios
+PER ..> PORT : implementa ConsultaConsolidadaPort
+SEC ..> PORT : implementa
+CFG ..> PORT : implementa Transacao
+UC ..> ENT : usa
+UC ..> PORT : usa
+note bottom of DOM
+  Java puro: sem Spring, JPA ou Lombok.
+  As dependências apontam sempre para dentro.
+end note
+@enduml

@@ -1,0 +1,36 @@
+@startuml s02-manter
+!include ../estilo.iuml
+title UC02 Manter itens de agendamento — Sequência de projeto (inclusão; alteração e inativação são análogas)
+autonumber
+actor Administrador as A
+participant "ItensAgendamentoPage" as P
+participant "ManterItemAgendamentoUseCase\n(front)" as FU
+participant "ItemAgendamentoHttpRepository" as FR
+participant "ItemAgendamentoController" as C
+participant "ManterItemAgendamentoUseCase" as UC
+participant "ItemAgendamento" as E
+participant "ItemAgendamentoRepositoryAdapter" as AD
+database PostgreSQL as DB
+A -> P : preenche o diálogo e salva
+P -> FU : cadastrar(dados)
+FU -> FR : criar(dados)
+FR -> C : POST /api/itens-agendamento (ItemAgendamentoRequest)
+C -> C : @Valid (Bean Validation)
+C -> UC : cadastrar(dados)
+UC -> AD : existeCodigo(codigo, id)
+AD -> DB : SELECT
+alt duplicado
+  UC --> C : RegraNegocioException
+  C --> FR : 422 ProblemDetail
+  FR --> P : toast de erro
+else ok
+  UC -> E : ItemAgendamento.novo(...)
+  UC -> AD : salvar(entidade)
+  AD -> DB : INSERT
+  AD --> UC : entidade com id
+  C --> FR : 201 Response
+  FU -> FU : CatalogoStore.recarregar()
+  FU --> P : lista atualizada + toast de sucesso
+end
+note over P, C : Alterar: PUT /api/itens-agendamento/{id}. Inativar/ativar: PATCH /api/itens-agendamento/{id}/inativar | /ativar
+@enduml

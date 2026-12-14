@@ -1,0 +1,34 @@
+@startuml s10-detalhe
+!include ../estilo.iuml
+title UC10 Consultar detalhamento do item — Sequência de projeto
+autonumber
+actor Usuário as U
+participant DetalheItemPage as P
+participant "ConsultarDetalhamentoItemUseCase\n(front)" as FU
+participant PainelHttpRepository as FR
+participant PainelController as C
+participant ConsultarDetalhamentoItemUseCase as UC
+participant ItemAgendamentoRepositoryAdapter as IR
+participant ParametrosPainelRepositoryAdapter as PR
+participant ConsultaConsolidadaJdbcAdapter as CC
+participant CalculadoraIndicadores as K
+database PostgreSQL as DB
+U -> P : clica no item (rota /painel/itens/:id)
+P -> FU : executar(itemId, inicio, fim, geresId)
+FU -> FR : detalhar(...)
+FR -> C : GET /api/painel/itens/{id}?inicio=&fim=&geresId=
+C -> UC : executar(itemId, periodo, geresId)
+UC -> IR : buscarPorId(itemId)
+alt não encontrado
+  UC --> C : RecursoNaoEncontradoException
+  C --> FR : 404
+else
+  UC -> PR : obter()
+  UC -> CC : consolidarItem / listaPorGeres /\nofertaPorUnidade / ofertaPorGeres / serieMensal
+  CC -> DB : consultas de agregação
+  UC -> K : calcular(dados, parametros)
+  UC --> C : DetalhamentoItem
+  C --> FR : 200 DetalhamentoItemResponse
+  FU --> P : cartões, tabelas e gráfico de barras
+end
+@enduml

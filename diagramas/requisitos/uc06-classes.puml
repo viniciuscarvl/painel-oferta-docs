@@ -1,0 +1,27 @@
+@startuml uc06-classes
+allowmixing
+!include ../estilo.iuml
+title UC06 Registrar ocupação e comparecimento — Classes de análise
+actor "Gestor Central" as GC
+class FormularioProducao <<boundary>> {
+  cotas[vagasOcupadas, realizados, faltas]
+  salvar()
+}
+class ControleProducaoOferta <<control>> {
+  registrarProducao(ofertaId, producao)
+}
+class OfertaVagas <<entity>> {
+  registrarProducao(geres, ocupadas, realizados, faltas)
+}
+class CotaGeres <<entity>> {
+  vagasOfertadas
+  vagasOcupadas
+  atendimentosRealizados
+  faltas
+  registrarProducao(ocupadas, realizados, faltas)
+}
+GC -- FormularioProducao
+FormularioProducao --> ControleProducaoOferta
+ControleProducaoOferta --> OfertaVagas
+OfertaVagas *-- "1..*" CotaGeres
+@enduml

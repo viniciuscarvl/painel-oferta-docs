@@ -1,0 +1,51 @@
+@startuml dominio-painel
+!include ../estilo.iuml
+title Backend — Domínio: painel (cálculo de indicadores)
+package domain.painel {
+  class ParametrosPainel <<record>> {
+    +ocupacaoMinima, coberturaMaximaEquilibrio
+    +coberturaMinimaRiscoVazio, pesoInsuficienciaOferta
+    +limiteVerde, limiteAmarelo, limiteLaranja
+    +{static} padrao()
+  }
+  class DadosConsolidados <<record>> {
+    +meses : int
+    +vagasOfertadas, vagasOcupadas, faltas
+    +realizados, entradas, saidas, filaAtual : long
+  }
+  class IndicadoresItem <<record>> {
+    17 indicadores (Double; null = infinito/indefinido)
+    +classificacao : Classificacao
+    +diagnostico : DiagnosticoAssistencial
+  }
+  class CalculadoraIndicadores {
+    +calcular(dados, parametros) : IndicadoresItem
+    -calcularScore(...)
+    -classificar(score, parametros)
+    -diagnosticar(cobertura, pressao, ocupacao, parametros)
+  }
+  enum Classificacao {
+    VERDE
+    AMARELO
+    LARANJA
+    VERMELHO
+  }
+  enum DiagnosticoAssistencial {
+    EQUILIBRIO_ASSISTENCIAL
+    SOBREOFERTA_GERENCIADA
+    SOBREOFERTA_COM_OCIOSIDADE
+    PARADOXO_OPERACIONAL
+    INEFICIENCIA_CRITICA
+    RISCO_DE_VAZIO
+    VAZIO_ASSISTENCIAL
+  }
+  interface ParametrosPainelRepository {
+    +obter() : ParametrosPainel
+    +salvar(parametros)
+  }
+  CalculadoraIndicadores ..> DadosConsolidados
+  CalculadoraIndicadores ..> ParametrosPainel
+  CalculadoraIndicadores ..> IndicadoresItem : cria
+}
+
+@enduml

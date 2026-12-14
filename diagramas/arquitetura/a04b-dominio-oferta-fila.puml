@@ -1,0 +1,62 @@
+@startuml dominio-oferta-fila
+!include ../estilo.iuml
+title Backend — Domínio: oferta, cotas, remanejamento e fila
+package domain.oferta {
+  class OfertaVagas {
+    -id : Long
+    -competencia : YearMonth
+    -itemId : Long
+    -unidadeId : Long
+    -cotas : List<CotaGeres>
+    +{static} nova(competencia, itemId, unidadeId)
+    +adicionarCota(geresId, vagas)
+    +registrarProducao(geresId, ocupadas, realizados, faltas)
+    +remanejar(origem, destino, quantidade)
+    +totalOfertado() / totalOcupado() : int
+    +possuiOcupacao() : boolean
+  }
+  class CotaGeres {
+    -id : Long
+    -geresId : Long
+    -vagasOfertadas, vagasOcupadas : int
+    -atendimentosRealizados, faltas : int
+    +vagasLivres() : int
+    ~registrarProducao(ocupadas, realizados, faltas)
+    ~reduzir(qtd) / acrescentar(qtd)
+  }
+  class Remanejamento {
+    -id, ofertaId, geresOrigemId, geresDestinoId
+    -quantidade : int
+    -justificativa : String
+    -usuarioId : Long
+    -usuarioNome : String
+    -dataHora : LocalDateTime
+    +{static} registrar(...)
+  }
+  interface OfertaVagasRepository {
+    +salvar(oferta)
+    +buscarPorId(id)
+    +existe(competencia, itemId, unidadeId)
+    +listar(competencia, itemId, unidadeId)
+    +excluir(id)
+  }
+  interface RemanejamentoRepository {
+    +salvar(remanejamento)
+    +listar(competencia, ofertaId)
+  }
+  OfertaVagas "1" *-- "1..*" CotaGeres
+}
+package domain.fila {
+  class MovimentoFila {
+    -id, competencia, itemId, geresId
+    -filaAtual, entradas, saidas : int
+    +{static} novo(...)
+    +atualizar(filaAtual, entradas, saidas)
+  }
+  interface MovimentoFilaRepository {
+    +salvar(movimento)
+    +buscar(competencia, itemId, geresId)
+    +listar(competencia, geresId, itemId)
+  }
+}
+@enduml

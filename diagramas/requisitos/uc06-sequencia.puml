@@ -1,0 +1,26 @@
+@startuml uc06-sequencia
+!include ../estilo.iuml
+title UC06 Registrar ocupação e comparecimento — Sequência (análise)
+actor "Gestor Central" as GC
+boundary FormularioProducao as F
+control ControleProducaoOferta as C
+entity OfertaVagas as O
+entity CotaGeres as Q
+GC -> F : abre a oferta e informa, por cota, ocupadas, realizados e faltas
+F -> C : registrarProducao(ofertaId, producao)
+C -> O : buscar oferta
+loop para cada cota informada
+  C -> O : registrarProducao(geres, ocupadas, realizados, faltas)
+  O -> Q : registrarProducao(...)
+  alt ocupadas <= ofertadas e realizados + faltas <= ocupadas
+    Q --> O : ok
+  else
+    Q --> O : erro de regra de negócio
+    O --> C : erro
+    C --> F : exibe a cota inválida
+  end
+end
+C -> O : salvar
+C --> F : produção registrada
+F --> GC : percentuais de ocupação e perdas atualizados
+@enduml

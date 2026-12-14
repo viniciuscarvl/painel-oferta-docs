@@ -1,0 +1,29 @@
+@startuml uc05-sequencia
+!include ../estilo.iuml
+title UC05 Registrar oferta de vagas — Sequência (análise)
+actor "Gestor Central" as GC
+boundary FormularioOferta as F
+control ControleOferta as C
+entity ItemAgendamento as I
+entity UnidadeExecutante as UE
+entity OfertaVagas as O
+entity Geres as G
+GC -> F : informa competência, item, unidade e cotas por Geres
+F -> C : registrar(dados)
+C -> I : buscar item ativo
+C -> UE : buscar unidade ativa
+C -> O : existe oferta para (competência, item, unidade)?
+alt já existe
+  C --> F : erro "Oferta já registrada"
+else não existe
+  C -> O : criar(competência, item, unidade)
+  loop para cada cota informada
+    C -> G : buscar Geres ativa
+    C -> O : adicionarCota(geres, vagas)
+    note right : vagas > 0 e Geres sem cota repetida
+  end
+  C -> O : salvar
+  C --> F : oferta registrada (total ofertado)
+  F --> GC : mensagem de sucesso
+end
+@enduml

@@ -1,0 +1,32 @@
+@startuml uc03-sequencia
+!include ../estilo.iuml
+title UC03 Manter Geres — Sequência (análise)
+actor Administrador as A
+boundary TelaGeres as T
+boundary FormularioGeres as F
+control ControleGeres as C
+entity Geres as E
+A -> T : acessa o cadastro
+T -> C : listar(filtro)
+C -> E : consultar
+C --> T : lista
+alt incluir ou alterar
+  A -> F : preenche os dados e salva
+  F -> C : cadastrar(dados) / atualizar(id, dados)
+  C -> C : validar campos obrigatórios
+  C -> E : verificar número único
+  alt dados válidos
+    C -> E : criar / alterar
+    C --> F : registro salvo
+    F --> A : mensagem de sucesso
+  else violação de regra
+    C --> F : erro de validação
+    F --> A : exibe os erros
+  end
+else inativar
+  A -> T : inativar(id)
+  T -> C : inativar(id)
+  C -> E : inativar()
+  C --> T : registro inativado
+end
+@enduml

@@ -1,0 +1,25 @@
+@startuml uc09-sequencia
+!include ../estilo.iuml
+title UC09 Consultar painel de gestão de oferta — Sequência (análise)
+actor Usuário as U
+boundary TelaPainel as T
+control ControlePainel as C
+control CalculadoraIndicadores as K
+entity ParametrosPainel as P
+entity OfertaVagas as O
+entity MovimentoFila as M
+U -> T : escolhe período e filtros
+T -> C : consultar(período, filtros)
+C -> P : obter parâmetros vigentes
+C -> O : somar ofertadas, ocupadas, faltas por item no período (Geres)
+C -> M : somar entradas, saídas por item no período e fila da última competência
+loop para cada item com dados
+  C -> K : calcular(dados, parâmetros)
+  K -> K : médias mensais, percentuais, cobertura, pressão
+  K -> K : score, classificação, diagnóstico, prazos
+  K --> C : IndicadoresItem
+end
+C -> C : aplicar filtros de classificação/diagnóstico\ne ordenar por score decrescente
+C --> T : linhas do painel + resumo por classificação
+T --> U : tabela colorida com legenda
+@enduml

@@ -1,0 +1,39 @@
+@startuml s05-registrar-oferta
+!include ../estilo.iuml
+title UC05 Registrar oferta de vagas — Sequência de projeto
+autonumber
+actor "Gestor Central" as G
+participant OfertasPage as P
+participant "RegistrarOfertaUseCase\n(front)" as FU
+participant OfertaHttpRepository as FR
+participant OfertaVagasController as C
+participant RegistrarOfertaVagasUseCase as UC
+participant TransacaoSpring as TX
+participant "ItemAgendamento/Unidade/Geres\nRepositoryAdapter" as CAD
+participant OfertaVagas as O
+participant OfertaVagasRepositoryAdapter as OR
+database PostgreSQL as DB
+G -> P : competência, item, unidade e cotas
+P -> FU : registrar(novaOferta)
+FU -> FR : criar(novaOferta)
+FR -> C : POST /api/ofertas (NovaOfertaRequest)
+C -> UC : registrar(NovaOferta)
+UC -> TX : executar(...)
+TX -> CAD : buscar item e unidade ativos
+UC -> OR : existe(competencia, itemId, unidadeId)
+OR -> DB : SELECT
+alt já existe
+  UC --> C : RegraNegocioException
+  C --> FR : 422
+else
+  UC -> O : OfertaVagas.nova(competencia, itemId, unidadeId)
+  loop cotas
+    UC -> CAD : Geres ativa?
+    UC -> O : adicionarCota(geresId, vagas)
+  end
+  UC -> OR : salvar(oferta)
+  OR -> DB : INSERT oferta_vagas + cota_geres
+  C --> FR : 201 OfertaResponse
+  FU --> P : abre OfertaDetalhePage
+end
+@enduml

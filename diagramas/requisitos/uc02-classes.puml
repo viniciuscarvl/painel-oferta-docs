@@ -1,0 +1,38 @@
+@startuml uc02-classes
+allowmixing
+!include ../estilo.iuml
+title UC02 Manter itens de agendamento — Classes de análise
+actor Administrador
+class TelaItensAgendamento <<boundary>> {
+  filtro
+  listar()
+  inativar(id)
+}
+class FormularioItemAgendamento <<boundary>> {
+  codigo
+  nome
+  tipo
+  ativo
+  salvar()
+}
+class ControleItemAgendamento <<control>> {
+  listar(filtro)
+  cadastrar(dados)
+  atualizar(id, dados)
+  inativar(id)
+  validarUnicidade()
+}
+class ItemAgendamento <<entity>> {
+  codigo
+  nome
+  tipo
+  ativo
+  ativar()
+  inativar()
+}
+Administrador -- TelaItensAgendamento
+Administrador -- FormularioItemAgendamento
+TelaItensAgendamento --> ControleItemAgendamento
+FormularioItemAgendamento --> ControleItemAgendamento
+ControleItemAgendamento --> ItemAgendamento
+@enduml

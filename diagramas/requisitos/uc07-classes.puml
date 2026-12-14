@@ -1,0 +1,48 @@
+@startuml uc07-classes
+allowmixing
+!include ../estilo.iuml
+title UC07 Registrar movimento da fila — Classes de análise
+actor "Gestor Central / Regional" as G
+class TelaMovimentosFila <<boundary>> {
+  competencia
+  geres
+  listar()
+}
+class FormularioMovimentoFila <<boundary>> {
+  competencia
+  item
+  geres
+  filaAtual
+  entradas
+  saidas
+  salvar()
+}
+class ControleMovimentoFila <<control>> {
+  listar(competencia, geres)
+  registrar(dados)
+  verificarPermissaoGeres(usuario, geres)
+}
+class MovimentoFila <<entity>> {
+  competencia
+  filaAtual
+  entradas
+  saidas
+  atualizar(fila, entradas, saidas)
+}
+class ItemAgendamento <<entity>>
+class Geres <<entity>>
+class Usuario <<entity>> {
+  perfil
+  geres
+}
+G -- TelaMovimentosFila
+G -- FormularioMovimentoFila
+TelaMovimentosFila --> ControleMovimentoFila
+FormularioMovimentoFila --> ControleMovimentoFila
+ControleMovimentoFila --> MovimentoFila
+ControleMovimentoFila --> Usuario
+ControleMovimentoFila --> ItemAgendamento
+ControleMovimentoFila --> Geres
+MovimentoFila --> ItemAgendamento
+MovimentoFila --> Geres
+@enduml

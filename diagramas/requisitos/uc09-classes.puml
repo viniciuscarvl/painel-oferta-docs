@@ -1,0 +1,42 @@
+@startuml uc09-classes
+allowmixing
+!include ../estilo.iuml
+title UC09 Consultar painel de gestão de oferta — Classes de análise
+actor Usuário
+class TelaPainel <<boundary>> {
+  competenciaInicio
+  competenciaFim
+  geres
+  classificacao
+  diagnostico
+  consultar()
+}
+class ControlePainel <<control>> {
+  consultar(periodo, filtros)
+  consolidarPorItem(periodo, geres)
+}
+class CalculadoraIndicadores <<control>> {
+  calcular(dadosConsolidados, parametros)
+  calcularScore()
+  classificarRisco()
+  diagnosticar()
+}
+class ParametrosPainel <<entity>>
+class OfertaVagas <<entity>>
+class CotaGeres <<entity>>
+class MovimentoFila <<entity>>
+class ItemAgendamento <<entity>>
+class IndicadoresItem <<entity>> {
+  ...17 indicadores...
+}
+Usuário -- TelaPainel
+TelaPainel --> ControlePainel
+ControlePainel --> CalculadoraIndicadores
+ControlePainel --> ParametrosPainel
+ControlePainel --> OfertaVagas
+ControlePainel --> MovimentoFila
+ControlePainel --> ItemAgendamento
+OfertaVagas *-- CotaGeres
+CalculadoraIndicadores --> IndicadoresItem : cria
+CalculadoraIndicadores --> ParametrosPainel
+@enduml

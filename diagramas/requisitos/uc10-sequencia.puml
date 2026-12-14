@@ -1,0 +1,28 @@
+@startuml uc10-sequencia
+!include ../estilo.iuml
+title UC10 Consultar detalhamento do item — Sequência (análise)
+actor Usuário as U
+boundary TelaDetalheItem as T
+control ControleDetalheItem as C
+control CalculadoraIndicadores as K
+entity ItemAgendamento as I
+entity OfertaVagas as O
+entity MovimentoFila as M
+entity ParametrosPainel as P
+U -> T : seleciona um item no painel
+T -> C : detalhar(item, período, Geres)
+C -> I : buscar item
+alt item inexistente
+  C --> T : erro "Item não encontrado"
+else
+  C -> P : obter parâmetros
+  C -> O : oferta por unidade executante e por Geres
+  C -> M : lista por Geres (fila, entradas, saídas)
+  C -> O : série mensal de oferta e ocupação
+  C -> M : série mensal de entradas e saídas
+  C -> K : calcular(dados consolidados, parâmetros)
+  K --> C : IndicadoresItem
+  C --> T : indicadores + distribuições + série mensal
+  T --> U : cartões, tabelas e gráfico entradas x saídas
+end
+@enduml
