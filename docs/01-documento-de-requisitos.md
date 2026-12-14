@@ -1,6 +1,8 @@
 ---
 title: "Documento de Requisitos e Análise"
 subtitle: "Painel de Gestão de Oferta Ambulatorial — MVP"
+disciplina: "Análise e Projeto de Software"
+author: "Marcos Vinícius de Lima Carvalho Alves"
 version: "1.0"
 date: "14/12/2026"
 ---

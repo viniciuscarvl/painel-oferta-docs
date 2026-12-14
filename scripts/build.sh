@@ -14,7 +14,7 @@ cd "$RAIZ/docs"
 for doc in 01-documento-de-requisitos 02-documento-de-arquitetura; do
   [ -s "$doc.md" ] || continue
   pandoc "$doc.md" -f markdown -t html5 --standalone --toc --toc-depth=2 \
-    --css "$RAIZ/scripts/estilo.css" --metadata lang=pt-BR -o "/tmp/$doc.html"
+    --template "$RAIZ/scripts/template.html" --css "$RAIZ/scripts/estilo.css" --metadata lang=pt-BR -o "/tmp/$doc.html"
   python3 -m weasyprint --base-url "$RAIZ/docs/" "/tmp/$doc.html" "$RAIZ/pdf/$doc.pdf"
   echo "Gerado: pdf/$doc.pdf"
 done

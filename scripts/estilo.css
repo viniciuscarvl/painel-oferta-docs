@@ -3,11 +3,12 @@
   @bottom-left { content: string(doctitle); font-size: 8.5pt; color: #666; } }
 @page:first { @bottom-right { content: none; } @bottom-left { content: none; } }
 html { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; line-height: 1.45; color: #1d1d1d; }
-header#title-block-header { page-break-after: always; text-align: center; padding-top: 7cm; }
+header#title-block-header { page-break-after: always; text-align: center; padding-top: 3cm; }
+header#title-block-header .disciplina { font-size: 13pt; color: #444; margin-bottom: 4cm; text-transform: uppercase; letter-spacing: .05em; }
 header#title-block-header .title { string-set: doctitle content(); font-size: 26pt; color: #6B2737; margin-bottom: .3cm; }
 header#title-block-header .subtitle { font-size: 15pt; color: #444; }
 header#title-block-header .date { margin-top: 2cm; color: #555; }
-header#title-block-header .author { color: #555; }
+header#title-block-header .author { margin-top: 3cm; font-size: 13pt; color: #333; }
 nav#TOC { page-break-after: always; }
 nav#TOC::before { content: "Sumário"; display: block; font-size: 18pt; color: #6B2737; font-weight: bold; margin-bottom: .4cm; }
 nav#TOC ul { list-style: none; padding-left: 1em; }

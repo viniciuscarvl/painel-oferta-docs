@@ -1,6 +1,8 @@
 ---
 title: "Documento de Arquitetura"
 subtitle: "Painel de Gestão de Oferta Ambulatorial — MVP"
+disciplina: "Análise e Projeto de Software"
+author: "Marcos Vinícius de Lima Carvalho Alves"
 date: "14/12/2026"
 ---
 
