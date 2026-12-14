@@ -241,8 +241,8 @@ libs/ui                   componentes Spartan (helm) gerados pela CLI
 | Migração Flyway | Conteúdo |
 |---|---|
 | `V1__esquema_inicial.sql` | Tabelas, chaves, restrições de unicidade e *checks* (valores ≥ 0, ocupadas ≤ ofertadas) |
-| `V2__parametros_e_usuarios.sql` | Parâmetros padrão e três usuários iniciais (um por perfil) |
-| `V3__dados_exemplo.sql` | 12 Geres, unidades e itens de exemplo, ofertas, cotas e movimentos de março e abril/2026 que reproduzem os totais de abril/2026 da fonte F3 |
+| `V2__parametros_e_usuarios.sql` | Parâmetros padrão, as 12 Geres e três usuários iniciais (um por perfil) |
+| `V3__dados_exemplo.sql` | Itens de agendamento, seis unidades executantes fictícias, ofertas, cotas e movimentos de março e abril/2026 que reproduzem os totais de abril/2026 da fonte F3 |
 
 `competencia` é gravada como `date` no primeiro dia do mês e exposta na API como `AAAA-MM`.
 
